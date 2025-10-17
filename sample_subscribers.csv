@@ -1,0 +1,11 @@
+email,fullName,isSubscribed
+john.doe@example.com,John Doe,true
+jane.smith@example.com,Jane Smith,true
+bob.johnson@example.com,Bob Johnson,false
+alice.brown@example.com,Alice Brown,true
+charlie.wilson@example.com,Charlie Wilson,true
+emily.davis@example.com,Emily Davis,true
+michael.taylor@example.com,Michael Taylor,false
+sarah.anderson@example.com,Sarah Anderson,true
+david.martinez@example.com,David Martinez,true
+lisa.garcia@example.com,Lisa Garcia,true

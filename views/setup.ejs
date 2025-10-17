@@ -1,0 +1,448 @@
+<%- include('partials/header') %>
+
+<!-- Main Content -->
+<main class="container my-4">
+  <div class="row">
+    <div class="col-md-12">
+      <h1 class="display-6 mb-4">
+        <i class="fas fa-cog me-2 text-primary"></i>
+        System Setup
+      </h1>
+
+      <% if (isConfigured) { %>
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <strong>System Configured!</strong> Your newsletter system is ready to
+        use.
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      <% } else { %>
+      <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Setup Required!</strong> Please configure your Brevo API
+        settings below to start sending newsletters.
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Setup Instructions -->
+    <div class="col-md-4 mb-4">
+      <div class="card shadow h-100">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-info-circle me-2"></i>
+            Setup Instructions
+          </h5>
+        </div>
+        <div class="card-body">
+          <h6>📧 Step 1: Get Brevo Account</h6>
+          <p class="small text-muted">
+            Sign up for a free Brevo account (300 emails/day)
+          </p>
+          <a
+            href="https://app.brevo.com/account/register"
+            target="_blank"
+            class="btn btn-sm btn-outline-primary mb-3"
+          >
+            <i class="fas fa-external-link-alt me-1"></i>Sign Up Free
+          </a>
+
+          <h6>🔑 Step 2: Get API Key</h6>
+          <p class="small text-muted">
+            Generate an API key from Brevo settings
+          </p>
+          <a
+            href="https://app.brevo.com/settings/keys/api"
+            target="_blank"
+            class="btn btn-sm btn-outline-primary mb-3"
+          >
+            <i class="fas fa-key me-1"></i>Get API Key
+          </a>
+
+          <h6>✉️ Step 3: Verify Email</h6>
+          <p class="small text-muted">
+            Verify your sender email in Brevo dashboard
+          </p>
+          <a
+            href="https://app.brevo.com/senders/domain"
+            target="_blank"
+            class="btn btn-sm btn-outline-primary mb-3"
+          >
+            <i class="fas fa-check me-1"></i>Verify Email
+          </a>
+
+          <h6>⚡ Step 4: Configure Below</h6>
+          <p class="small text-muted">
+            Enter your API key and sender details in the form
+          </p>
+
+          <div class="mt-3 p-3 bg-light rounded">
+            <h6 class="text-success">🎉 Free Tier Benefits:</h6>
+            <ul class="small mb-0">
+              <li>300 emails per day</li>
+              <li>Up to 9,000 emails/month</li>
+              <li>Unlimited subscribers</li>
+              <li>Professional deliverability</li>
+              <li>No credit card required</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuration Form -->
+    <div class="col-md-8 mb-4">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-sliders-h me-2"></i>
+            Configure Newsletter System
+          </h5>
+        </div>
+        <div class="card-body">
+          <form id="setupForm">
+            <div class="mb-3">
+              <label for="brevoApiKey" class="form-label">
+                <i class="fas fa-key me-1"></i>Brevo API Key *
+              </label>
+              <input
+                type="password"
+                class="form-control"
+                id="brevoApiKey"
+                required
+                placeholder="xkeysib-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                value="<%= isConfigured ? '***configured***' : '' %>"
+              />
+              <div class="form-text">
+                Get this from
+                <a
+                  href="https://app.brevo.com/settings/keys/api"
+                  target="_blank"
+                  >Brevo API Settings</a
+                >
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="fromEmail" class="form-label">
+                <i class="fas fa-envelope me-1"></i>From Email Address *
+              </label>
+              <input
+                type="email"
+                class="form-control"
+                id="fromEmail"
+                required
+                placeholder="newsletter@yourdomain.com"
+                value="<%= currentConfig.fromEmail %>"
+              />
+              <div class="form-text">
+                This email must be verified in your Brevo account
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="fromName" class="form-label">
+                <i class="fas fa-user me-1"></i>From Name
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="fromName"
+                placeholder="Your Company Name"
+                value="<%= currentConfig.fromName %>"
+              />
+              <div class="form-text">
+                This will appear as the sender name in emails
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <button
+                  type="button"
+                  class="btn btn-outline-info w-100 mb-2"
+                  onclick="testBrevoConnection()"
+                >
+                  <i class="fas fa-flask me-2"></i>Test Connection
+                </button>
+              </div>
+              <div class="col-md-6">
+                <button type="submit" class="btn btn-primary w-100 mb-2">
+                  <i class="fas fa-save me-2"></i>Save Configuration
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div id="testResult" class="mt-3" style="display: none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current Configuration -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card shadow">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-info me-2"></i>
+            Current Configuration
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3">
+              <div class="text-center p-3 border rounded">
+                <i class="fas fa-key fa-2x text-primary mb-2"></i>
+                <h6>API Key</h6>
+                <span
+                  class="badge <%= isConfigured ? 'bg-success' : 'bg-warning' %>"
+                >
+                  <%= isConfigured ? 'Configured' : 'Not Set' %>
+                </span>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center p-3 border rounded">
+                <i class="fas fa-envelope fa-2x text-info mb-2"></i>
+                <h6>From Email</h6>
+                <small class="text-muted">
+                  <%= currentConfig.fromEmail || 'Not set' %>
+                </small>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center p-3 border rounded">
+                <i class="fas fa-user fa-2x text-success mb-2"></i>
+                <h6>From Name</h6>
+                <small class="text-muted">
+                  <%= currentConfig.fromName || 'Not set' %>
+                </small>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-center p-3 border rounded">
+                <i class="fas fa-server fa-2x text-warning mb-2"></i>
+                <h6>Port</h6>
+                <small class="text-muted"> <%= currentConfig.port %> </small>
+              </div>
+            </div>
+          </div>
+
+          <% if (isConfigured) { %>
+          <div class="mt-4 text-center">
+            <a href="/" class="btn btn-success btn-lg me-2">
+              <i class="fas fa-home me-2"></i>Go to Dashboard
+            </a>
+            <a href="/templates" class="btn btn-outline-primary btn-lg me-2">
+              <i class="fas fa-file-alt me-2"></i>Manage Templates
+            </a>
+            <a href="/send" class="btn btn-outline-success btn-lg">
+              <i class="fas fa-paper-plane me-2"></i>Send Newsletter
+            </a>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Section -->
+  <div class="row mt-4">
+    <div class="col-md-12">
+      <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-question-circle me-2"></i>
+            Need Help?
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <h6><i class="fas fa-book me-1"></i>Documentation</h6>
+              <p class="small">
+                Check our setup guide for detailed instructions
+              </p>
+              <a
+                href="/BREVO_SETUP.md"
+                target="_blank"
+                class="btn btn-sm btn-outline-primary"
+              >
+                <i class="fas fa-external-link-alt me-1"></i>Setup Guide
+              </a>
+            </div>
+            <div class="col-md-4">
+              <h6><i class="fas fa-support me-1"></i>Brevo Support</h6>
+              <p class="small">Get help directly from Brevo support team</p>
+              <a
+                href="https://help.brevo.com/"
+                target="_blank"
+                class="btn btn-sm btn-outline-primary"
+              >
+                <i class="fas fa-external-link-alt me-1"></i>Help Center
+              </a>
+            </div>
+            <div class="col-md-4">
+              <h6><i class="fas fa-code me-1"></i>API Reference</h6>
+              <p class="small">Technical documentation for developers</p>
+              <a
+                href="https://developers.brevo.com/"
+                target="_blank"
+                class="btn btn-sm btn-outline-primary"
+              >
+                <i class="fas fa-external-link-alt me-1"></i>API Docs
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Load existing configuration on page load
+  document.addEventListener("DOMContentLoaded", function () {
+    try {
+      const savedConfig = localStorage.getItem("newsletter_config");
+      if (savedConfig) {
+        const config = JSON.parse(savedConfig);
+        document.getElementById("brevoApiKey").value = config.apiKey || "";
+        document.getElementById("fromEmail").value = config.fromEmail || "";
+        document.getElementById("fromName").value = config.fromName || "";
+
+        // Show configuration status
+        const alertDiv = document.createElement("div");
+        alertDiv.className = "alert alert-info mt-3";
+        alertDiv.innerHTML = `
+          <i class="fas fa-info-circle me-2"></i>
+          <strong>Existing Configuration Found!</strong> 
+          Configuration loaded from browser storage (configured on ${new Date(
+            config.configuredAt
+          ).toLocaleString()}).
+        `;
+        document.querySelector(".card-body").prepend(alertDiv);
+      }
+    } catch (error) {
+      console.log("No existing configuration found");
+    }
+  });
+
+  // Setup form handling
+  document
+    .getElementById("setupForm")
+    .addEventListener("submit", async function (e) {
+      e.preventDefault();
+
+      const formData = {
+        brevoApiKey: document.getElementById("brevoApiKey").value,
+        fromEmail: document.getElementById("fromEmail").value,
+        fromName: document.getElementById("fromName").value,
+      };
+
+      if (!formData.brevoApiKey || !formData.fromEmail) {
+        showAlert("Please fill in API key and from email", "error");
+        return;
+      }
+
+      try {
+        showLoading("Saving configuration...");
+
+        // Save configuration to localStorage
+        const userConfig = {
+          apiKey: formData.brevoApiKey,
+          fromEmail: formData.fromEmail,
+          fromName: formData.fromName || "Newsletter Team",
+          configuredAt: new Date().toISOString(),
+        };
+
+        localStorage.setItem("newsletter_config", JSON.stringify(userConfig));
+
+        // Optional: Validate with server (but don't save there)
+        const response = await fetch("/api/setup-config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        });
+
+        const result = await response.json();
+
+        hideLoading();
+
+        if (response.ok) {
+          showAlert(
+            "Configuration saved to your browser successfully! Your settings are stored locally.",
+            "success"
+          );
+          setTimeout(() => (window.location.href = "/"), 2000);
+        } else {
+          showAlert(result.error, "error");
+        }
+      } catch (error) {
+        showAlert("Error saving configuration", "error");
+      } finally {
+        hideLoading();
+      }
+    });
+
+  async function testBrevoConnection() {
+    const apiKey = document.getElementById("brevoApiKey").value;
+    const fromEmail = document.getElementById("fromEmail").value;
+
+    if (!apiKey || !fromEmail) {
+      showAlert("Please enter API key and from email first", "error");
+      return;
+    }
+
+    try {
+      showLoading("Testing Brevo connection...");
+
+      const response = await fetch("/api/test-brevo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKey, fromEmail }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        document.getElementById("testResult").innerHTML = `
+        <div class="alert alert-success">
+          <i class="fas fa-check-circle me-2"></i>
+          ${result.message}
+        </div>
+      `;
+        showAlert("Test email sent successfully!", "success");
+      } else {
+        document.getElementById("testResult").innerHTML = `
+        <div class="alert alert-danger">
+          <i class="fas fa-exclamation-circle me-2"></i>
+          ${result.error}
+        </div>
+      `;
+        showAlert("Test failed: " + result.error, "error");
+      }
+
+      document.getElementById("testResult").style.display = "block";
+    } catch (error) {
+      showAlert("Error testing connection", "error");
+    } finally {
+      hideLoading();
+    }
+  }
+</script>
+
+<%- include('partials/footer') %>

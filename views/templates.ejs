@@ -1,0 +1,367 @@
+<%- include('partials/header') %>
+
+<!-- Main Content -->
+<main class="container my-4">
+  <div class="row">
+    <div class="col-md-12">
+      <h1 class="display-6 mb-4">
+        <i class="fas fa-file-alt me-2 text-primary"></i>
+        Email Templates
+      </h1>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Default Template Editor -->
+    <div class="col-md-12 mb-4">
+      <div class="card shadow border-primary">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-star me-2"></i>
+            Edit Default Template (from templates/default.html)
+          </h5>
+        </div>
+        <div class="card-body">
+          <p class="text-muted">
+            This template is loaded from
+            <code>templates/default.html</code> file. Changes will be saved back
+            to the file.
+          </p>
+
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Choose editing mode:</strong> Use the rich text editor below
+            for visual editing, or click "Edit Raw HTML" for direct code
+            editing.
+          </div>
+
+          <form id="defaultTemplateForm">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="defaultTemplateSubject" class="form-label"
+                    >Email Subject</label
+                  >
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="defaultTemplateSubject"
+                    value="Welcome to Our Newsletter - {{ fullName }}!"
+                    placeholder="Use {{ fullName }} for personalization"
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">Actions</label><br />
+                  <button
+                    type="button"
+                    class="btn btn-outline-info me-2"
+                    onclick="loadDefaultTemplate()"
+                  >
+                    <i class="fas fa-sync me-1"></i>Load from File
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-warning me-2"
+                    onclick="openDefaultHtmlEditor()"
+                  >
+                    <i class="fas fa-code me-1"></i>Edit Raw HTML
+                  </button>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i>Save to File
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="defaultTemplateContent" class="form-label"
+                >Template Content</label
+              >
+              <div id="defaultQuillEditor" style="height: 300px"></div>
+              <textarea
+                id="defaultTemplateContent"
+                style="display: none"
+              ></textarea>
+              <div class="form-text">
+                Edit the HTML template content. Use {{ fullName }} and
+                {{ email }} for personalization.
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Create/Edit Template -->
+    <div class="col-md-6 mb-4">
+      <div class="card shadow">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-plus me-2"></i>
+            Create New Template
+          </h5>
+        </div>
+        <div class="card-body">
+          <form id="templateForm">
+            <div class="mb-3">
+              <label for="templateName" class="form-label">Template Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="templateName"
+                required
+              />
+            </div>
+
+            <div class="mb-3">
+              <label for="templateSubject" class="form-label"
+                >Email Subject</label
+              >
+              <input
+                type="text"
+                class="form-control"
+                id="templateSubject"
+                placeholder="Use {{ fullName }} for personalization"
+                required
+              />
+              <div class="form-text">
+                You can use {{ fullName }} and {{ email }} placeholders
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="templateContent" class="form-label"
+                >Email Content</label
+              >
+              <div id="quillEditor" style="height: 300px"></div>
+              <textarea id="templateContent" style="display: none"></textarea>
+              <div class="form-text">
+                Use {{ fullName }} and {{ email }} for personalization
+              </div>
+            </div>
+
+            <div class="mb-3 form-check">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                id="setAsDefault"
+              />
+              <label class="form-check-label" for="setAsDefault">
+                Set as default template
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save me-2"></i>Save Template
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="clearTemplateForm()"
+            >
+              <i class="fas fa-refresh me-2"></i>Clear
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload HTML Template -->
+    <div class="col-md-6 mb-4">
+      <div class="card shadow">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-upload me-2"></i>
+            Upload HTML Template
+          </h5>
+        </div>
+        <div class="card-body">
+          <p class="text-muted">Upload a pre-designed HTML template file</p>
+
+          <form id="htmlUploadForm" enctype="multipart/form-data">
+            <div class="mb-3">
+              <input
+                type="file"
+                class="form-control"
+                id="htmlFile"
+                name="templateFile"
+                accept=".html"
+                required
+              />
+              <div class="form-text">Only HTML files are accepted</div>
+            </div>
+            <button type="submit" class="btn btn-info">
+              <i class="fas fa-upload me-2"></i>Upload HTML Template
+            </button>
+          </form>
+
+          <div class="mt-3">
+            <h6>Template Variables:</h6>
+            <ul class="list-unstyled">
+              <li>
+                <code>{{ fullName }}</code> - Subscriber's full name
+              </li>
+              <li>
+                <code>{{ email }}</code> - Subscriber's email address
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Existing Templates -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card shadow">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-list me-2"></i>
+            Saved Templates
+          </h5>
+        </div>
+        <div class="card-body">
+          <div id="templatesList">
+            <p class="text-muted text-center">No templates created yet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Default Template Modal -->
+  <div class="modal fade" id="defaultTemplateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Default Template</h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Would you like to create a default newsletter template to get
+            started?
+          </p>
+          <div class="border rounded p-3 bg-light">
+            <h6>Default Template Preview:</h6>
+            <p><strong>Subject:</strong> Newsletter - {{ fullName }}</p>
+            <div class="bg-white p-3 border rounded">
+              <h3>Hello {{ fullName }}!</h3>
+              <p>
+                Welcome to our newsletter. We're excited to share the latest
+                updates with you.
+              </p>
+              <p>Stay tuned for more exciting content!</p>
+              <p>Best regards,<br />The Newsletter Team</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Skip
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="createDefaultTemplate()"
+          >
+            Create Default Template
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Raw HTML Editor Modal -->
+  <div class="modal fade" id="rawHtmlEditorModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="fas fa-code me-2"></i>
+            Edit Default Template - Raw HTML
+          </h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Warning:</strong> You are editing raw HTML. Make sure your
+            HTML is valid to avoid email rendering issues.
+          </div>
+
+          <div class="mb-3">
+            <label for="rawHtmlContent" class="form-label">
+              <strong>HTML Content (templates/default.html)</strong>
+            </label>
+            <textarea
+              id="rawHtmlContent"
+              class="form-control"
+              rows="20"
+              style="font-family: 'Courier New', monospace; font-size: 14px"
+              placeholder="Loading HTML content..."
+            ></textarea>
+            <div class="form-text">
+              Edit the complete HTML template. Use [PLACEHOLDER_NAME] for
+              content that can be customized later.
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <div>
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                onclick="formatHtmlContent()"
+              >
+                <i class="fas fa-indent me-1"></i>Format HTML
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-info"
+                onclick="validateHtmlContent()"
+              >
+                <i class="fas fa-check me-1"></i>Validate HTML
+              </button>
+            </div>
+            <div>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                onclick="saveRawHtmlContent()"
+              >
+                <i class="fas fa-save me-1"></i>Save HTML Template
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
